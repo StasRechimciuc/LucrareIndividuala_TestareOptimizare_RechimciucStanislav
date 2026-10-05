@@ -240,15 +240,13 @@ namespace Unity.FPS.Gameplay
             }
 
             // impact vfx
-            // Experimentul 1 (pooling VFX, 03_Performance/experimente/exp1.md): Instantiate/Destroy
-            // inlocuit cu VfxPool, ca sa elimine alocarea/dealocarea repetata la fiecare impact.
             if (ImpactVfx)
             {
-                GameObject impactVfxInstance = VfxPool.Spawn(ImpactVfx, point + (normal * ImpactVfxSpawnOffset),
+                GameObject impactVfxInstance = Instantiate(ImpactVfx, point + (normal * ImpactVfxSpawnOffset),
                     Quaternion.LookRotation(normal));
                 if (ImpactVfxLifetime > 0)
                 {
-                    VfxPool.Despawn(impactVfxInstance, ImpactVfxLifetime);
+                    Destroy(impactVfxInstance.gameObject, ImpactVfxLifetime);
                 }
             }
 
