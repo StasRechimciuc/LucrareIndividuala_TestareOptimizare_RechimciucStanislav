@@ -15,6 +15,13 @@ namespace Benchmark.Editor
     {
         public static void Build()
         {
+            bool ok = BuildInternal();
+            EditorApplication.Exit(ok ? 0 : 1);
+        }
+
+        /// <summary>Construieste fara sa inchida procesul Editor-ului; folosit si de build-urile de diagnostic.</summary>
+        public static bool BuildInternal()
+        {
             string[] args = Environment.GetCommandLineArgs();
             string bundleVersion = GetArgValue(args, "-bundleVersion") ?? PlayerSettings.bundleVersion;
             string label = GetArgValue(args, "-buildLabel") ?? "build";
@@ -32,8 +39,7 @@ namespace Benchmark.Editor
             if (scenes.Length == 0)
             {
                 Debug.LogError("[BuildScript] Nicio scena activa in Build Settings. Adauga MainScene (si celelalte) in Build Settings inainte de build.");
-                EditorApplication.Exit(1);
-                return;
+                return false;
             }
 
             // Proiectul e in 05_Project/, deliverables sunt in parintele lui.
@@ -57,12 +63,11 @@ namespace Benchmark.Editor
             if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
             {
                 Debug.LogError($"[BuildScript] Build esuat: {report.summary.result}");
-                EditorApplication.Exit(1);
-                return;
+                return false;
             }
 
             Debug.Log($"[BuildScript] Build reusit: {report.summary.totalSize} bytes, {report.summary.totalTime}");
-            EditorApplication.Exit(0);
+            return true;
         }
 
         static void TryEnableFrameTimingStats()

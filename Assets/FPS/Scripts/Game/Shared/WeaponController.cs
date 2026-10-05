@@ -453,9 +453,11 @@ namespace Unity.FPS.Game
             }
 
             // muzzle flash
+            // Experimentul 1 (pooling VFX, 03_Performance/experimente/exp1.md): Instantiate/Destroy
+            // inlocuit cu VfxPool, ca sa elimine alocarea/dealocarea repetata la fiecare tragere.
             if (MuzzleFlashPrefab != null)
             {
-                GameObject muzzleFlashInstance = Instantiate(MuzzleFlashPrefab, WeaponMuzzle.position,
+                GameObject muzzleFlashInstance = VfxPool.Spawn(MuzzleFlashPrefab, WeaponMuzzle.position,
                     WeaponMuzzle.rotation, WeaponMuzzle.transform);
                 // Unparent the muzzleFlashInstance
                 if (UnparentMuzzleFlash)
@@ -463,7 +465,7 @@ namespace Unity.FPS.Game
                     muzzleFlashInstance.transform.SetParent(null);
                 }
 
-                Destroy(muzzleFlashInstance, 2f);
+                VfxPool.Despawn(muzzleFlashInstance, 2f);
             }
 
             if (HasPhysicalBullets)
