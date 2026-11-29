@@ -1,24 +1,56 @@
 fileFormatVersion: 2
 guid: 22fd404f75517024ca75ed6ea174002e
 ModelImporter:
-  serializedVersion: 23
-  fileIDToRecycleName:
-    100000: PBRamp_4m
-    100002: //RootNode
-    100004: Ramp_4m
-    400000: PBRamp_4m
-    400002: //RootNode
-    400004: Ramp_4m
-    2100000: Ramp_Blue
-    2100002: PBRamp_4mMat
-    2300000: PBRamp_4m
-    2300002: Ramp_4m
-    3300000: PBRamp_4m
-    3300002: Ramp_4m
-    4300000: PBRamp_4m
-    4300002: Ramp_4m
-    6400000: PBRamp_4m
-    6400002: Ramp_4m
+  serializedVersion: 21300
+  internalIDToNameTable:
+  - first:
+      1: 100000
+    second: PBRamp_4m
+  - first:
+      1: 100002
+    second: //RootNode
+  - first:
+      1: 100004
+    second: Ramp_4m
+  - first:
+      4: 400000
+    second: PBRamp_4m
+  - first:
+      4: 400002
+    second: //RootNode
+  - first:
+      4: 400004
+    second: Ramp_4m
+  - first:
+      21: 2100000
+    second: Ramp_Blue
+  - first:
+      21: 2100002
+    second: PBRamp_4mMat
+  - first:
+      23: 2300000
+    second: PBRamp_4m
+  - first:
+      23: 2300002
+    second: Ramp_4m
+  - first:
+      33: 3300000
+    second: PBRamp_4m
+  - first:
+      33: 3300002
+    second: Ramp_4m
+  - first:
+      43: 4300000
+    second: PBRamp_4m
+  - first:
+      43: 4300002
+    second: Ramp_4m
+  - first:
+      64: 6400000
+    second: PBRamp_4m
+  - first:
+      64: 6400002
+    second: Ramp_4m
   externalObjects:
   - first:
       type: UnityEngine:Material
@@ -31,7 +63,7 @@ ModelImporter:
       name: Ramp_Blue
     second: {fileID: 2100000, guid: 22237c12152745e4d9a8755b953703f5, type: 2}
   materials:
-    importMaterials: 1
+    materialImportMode: 1
     materialName: 0
     materialSearch: 1
     materialLocation: 1
@@ -40,6 +72,7 @@ ModelImporter:
     bakeSimulation: 0
     resampleCurves: 1
     optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
     motionNodeName: 
     rigImportErrors: 
     rigImportWarnings: 
@@ -57,32 +90,42 @@ ModelImporter:
     extraExposedTransformPaths: []
     extraUserProperties: []
     clipAnimations: []
-    isReadable: 1
+    isReadable: 0
   meshes:
     lODScreenPercentages: []
     globalScale: 1
-    meshCompression: 0
+    meshCompression: 2
     addColliders: 1
     useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
     importVisibility: 1
-    importBlendShapes: 1
+    importBlendShapes: 0
     importCameras: 1
     importLights: 1
+    nodeNameCollisionStrategy: 0
+    fileIdsGeneration: 1
     swapUVChannels: 0
     generateSecondaryUV: 0
     useFileUnits: 1
-    optimizeMeshForGPU: 1
     keepQuads: 0
     weldVertices: 1
+    bakeAxisConversion: 0
     preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    meshOptimizationFlags: -1
     indexFormat: 0
     secondaryUVAngleDistortion: 8
     secondaryUVAreaDistortion: 15.000001
     secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 0
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
     secondaryUVPackMargin: 4
     useFileScale: 1
-    previousCalculatedGlobalScale: 1
-    hasPreviousCalculatedGlobalScale: 0
+    strictVertexDataChecks: 0
   tangentSpace:
     normalSmoothAngle: 60
     normalImportMode: 0
@@ -91,10 +134,10 @@ ModelImporter:
     legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
     blendShapeNormalImportMode: 1
     normalSmoothingSource: 0
+  referencedClips: []
   importAnimation: 1
-  copyAvatar: 0
   humanDescription:
-    serializedVersion: 2
+    serializedVersion: 3
     human: []
     skeleton: []
     armTwist: 0.5
@@ -104,13 +147,18 @@ ModelImporter:
     armStretch: 0.05
     legStretch: 0.05
     feetSpacing: 0
+    globalScale: 1
     rootMotionBoneName: 
     hasTranslationDoF: 0
     hasExtraRoot: 0
     skeletonHasParents: 1
   lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
   animationType: 0
   humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 0
+  remapMaterialsIfMaterialImportModeIsNone: 1
   additionalBone: 0
   userData: 
   assetBundleName: 

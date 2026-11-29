@@ -30,6 +30,7 @@ namespace Benchmark
             public long Batches;
             public long SetPassCalls;
             public long Triangles;
+            public long Vertices;
             public bool GcSpike;
         }
 
@@ -46,6 +47,7 @@ namespace Benchmark
         ProfilerRecorder m_BatchesRecorder;
         ProfilerRecorder m_SetPassRecorder;
         ProfilerRecorder m_TrianglesRecorder;
+        ProfilerRecorder m_VerticesRecorder; // [Lab3]
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Bootstrap()
@@ -93,6 +95,7 @@ namespace Benchmark
             m_BatchesRecorder = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count");
             m_SetPassRecorder = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count");
             m_TrianglesRecorder = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
+            m_VerticesRecorder = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Vertices Count");
             m_LastGcCollectionCount = GC.CollectionCount(0);
             Directory.CreateDirectory(m_OutDir);
             Debug.Log($"[PerfRecorder] Pornit. Incalzire {WarmupSeconds}s, apoi inregistrare {RecordSeconds}s. Out: {m_OutDir}");
@@ -105,18 +108,28 @@ namespace Benchmark
             m_BatchesRecorder.Dispose();
             m_SetPassRecorder.Dispose();
             m_TrianglesRecorder.Dispose();
+            m_VerticesRecorder.Dispose();
         }
+
+        // [Lab2] marker pentru citirea FrameTimingManager
+        // [Lab2] FIX: tabloul e alocat o singura data, nu la fiecare cadru
+        readonly FrameTiming[] m_Timings = new FrameTiming[1];
+        static readonly ProfilerMarker s_FrameTimingMarker = new ProfilerMarker("Lab2.PerfRecorder.FrameTiming");
 
         void Update()
         {
             if (m_Finished)
                 return;
 
-            FrameTimingManager.CaptureFrameTimings();
-            var timings = new FrameTiming[1];
-            uint got = FrameTimingManager.GetLatestTimings(1, timings);
-            float cpuMainMs = got > 0 ? (float)timings[0].cpuFrameTime : 0f;
-            float gpuMs = got > 0 ? (float)timings[0].gpuFrameTime : 0f;
+            float cpuMainMs, gpuMs;
+            using (s_FrameTimingMarker.Auto())
+            {
+                FrameTimingManager.CaptureFrameTimings();
+                var timings = m_Timings;
+                uint got = FrameTimingManager.GetLatestTimings(1, timings);
+                cpuMainMs = got > 0 ? (float)timings[0].cpuFrameTime : 0f;
+                gpuMs = got > 0 ? (float)timings[0].gpuFrameTime : 0f;
+            }
 
             m_PhaseTimer += Time.unscaledDeltaTime;
 
@@ -147,6 +160,7 @@ namespace Benchmark
                 Batches = m_BatchesRecorder.Valid ? m_BatchesRecorder.LastValue : 0,
                 SetPassCalls = m_SetPassRecorder.Valid ? m_SetPassRecorder.LastValue : 0,
                 Triangles = m_TrianglesRecorder.Valid ? m_TrianglesRecorder.LastValue : 0,
+                Vertices = m_VerticesRecorder.Valid ? m_VerticesRecorder.LastValue : 0,
                 GcSpike = gcSpike
             };
             m_Samples.Add(sample);
@@ -179,7 +193,7 @@ namespace Benchmark
         {
             string path = Path.Combine(m_OutDir, "frames.csv");
             var sb = new StringBuilder();
-            sb.AppendLine("frame_index,frame_time_ms,cpu_main_ms,gpu_ms,gc_alloc_bytes,system_used_memory_bytes,batches,setpass_calls,triangles,gc_spike");
+            sb.AppendLine("frame_index,frame_time_ms,cpu_main_ms,gpu_ms,gc_alloc_bytes,system_used_memory_bytes,batches,setpass_calls,triangles,gc_spike,vertices");
             for (int i = 0; i < m_Samples.Count; i++)
             {
                 var s = m_Samples[i];
@@ -193,7 +207,8 @@ namespace Benchmark
                     s.Batches.ToString(CultureInfo.InvariantCulture),
                     s.SetPassCalls.ToString(CultureInfo.InvariantCulture),
                     s.Triangles.ToString(CultureInfo.InvariantCulture),
-                    s.GcSpike ? "1" : "0"));
+                    s.GcSpike ? "1" : "0",
+                    s.Vertices.ToString(CultureInfo.InvariantCulture)));
             }
 
             File.WriteAllText(path, sb.ToString());
@@ -219,6 +234,8 @@ namespace Benchmark
             long peakMemory = n > 0 ? m_Samples.Max(s => s.SystemUsedMemoryBytes) : 0;
             double batchesAvg = n > 0 ? m_Samples.Average(s => s.Batches) : 0;
             double trianglesAvg = n > 0 ? m_Samples.Average(s => s.Triangles) : 0;
+            double setPassAvg = n > 0 ? m_Samples.Average(s => s.SetPassCalls) : 0;
+            double verticesAvg = n > 0 ? m_Samples.Average(s => s.Vertices) : 0;
 
             var json = new StringBuilder();
             json.AppendLine("{");
@@ -238,6 +255,8 @@ namespace Benchmark
             json.AppendLine($"  \"peak_system_used_memory_bytes\": {peakMemory},");
             json.AppendLine($"  \"batches_avg\": {batchesAvg.ToString("F2", CultureInfo.InvariantCulture)},");
             json.AppendLine($"  \"triangles_avg\": {trianglesAvg.ToString("F2", CultureInfo.InvariantCulture)},");
+            json.AppendLine($"  \"setpass_avg\": {setPassAvg.ToString("F2", CultureInfo.InvariantCulture)},");
+            json.AppendLine($"  \"vertices_avg\": {verticesAvg.ToString("F2", CultureInfo.InvariantCulture)},");
             json.AppendLine($"  \"random_seed\": {RandomSeed},");
             json.AppendLine($"  \"warmup_seconds\": {WarmupSeconds},");
             json.AppendLine($"  \"record_seconds\": {RecordSeconds},");

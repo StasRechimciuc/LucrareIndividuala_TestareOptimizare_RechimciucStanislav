@@ -1,4 +1,5 @@
 ﻿using TMPro;
+using Unity.Profiling;
 using Unity.FPS.Game;
 using Unity.FPS.Gameplay;
 using UnityEngine;
@@ -80,13 +81,26 @@ namespace Unity.FPS.UI
             FillBarColorChange.Initialize(1f, m_Weapon.GetAmmoNeededToShoot());
         }
 
+        // [Lab2] marker pentru actualizarea textului cu gloante
+        int m_LastBullets = int.MinValue;
+        static readonly ProfilerMarker s_BulletTextMarker = new ProfilerMarker("Lab2.AmmoCounter.BulletText");
+
         void Update()
         {
             float currenFillRatio = m_Weapon.CurrentAmmoRatio;
             AmmoFillImage.fillAmount = Mathf.Lerp(AmmoFillImage.fillAmount, currenFillRatio,
                 Time.deltaTime * AmmoFillMovementSharpness);
 
-            BulletCounter.text = m_Weapon.GetCarriedPhysicalBullets().ToString();
+            using (s_BulletTextMarker.Auto())
+            {
+                // [Lab2] FIX: string nou doar cand numarul de gloante se schimba, nu la fiecare cadru
+                int bullets = m_Weapon.GetCarriedPhysicalBullets();
+                if (bullets != m_LastBullets)
+                {
+                    m_LastBullets = bullets;
+                    BulletCounter.text = bullets.ToString();
+                }
+            }
 
             bool isActiveWeapon = m_Weapon == m_PlayerWeaponsManager.GetActiveWeapon();
 

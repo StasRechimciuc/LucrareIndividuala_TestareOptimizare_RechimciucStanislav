@@ -69,10 +69,12 @@ namespace Unity.FPS.UI
                 Cursor.visible = false;
             }
 
-            if (Input.GetKeyDown(KeyCode.Escape))
+            // [BUG-01 fix] Inainte Esc doar elibera cursorul: controlul se bloca, dar jocul continua (fara meniu, fara pauza).
+            // Acum Esc deschide meniul de pauza, ca Tab.
+            if (Input.GetKeyDown(KeyCode.Escape) && !MenuRoot.activeSelf)
             {
-                Cursor.lockState = CursorLockMode.None;
-                Cursor.visible = true;
+                SetPauseMenuActivation(true);
+                return;
             }
 
             if (Input.GetButtonDown(GameConstants.k_ButtonNamePauseMenu)

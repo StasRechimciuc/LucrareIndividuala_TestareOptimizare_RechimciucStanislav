@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Unity.FPS.Game;
 using Unity.FPS.Gameplay;
+using Unity.Profiling;
 using UnityEngine;
 
 namespace Benchmark
@@ -42,7 +43,10 @@ namespace Benchmark
         [Tooltip("Daca traseul se termina inainte de durata totala a scenariului, reia de la inceput")]
         public bool LoopPath = true;
 
-        static bool IsBenchmarkMode => Environment.GetCommandLineArgs().Contains("-benchmark");
+        // [Lab2] FIX: inainte se apela Environment.GetCommandLineArgs().Contains(...) la FIECARE cadru
+        // (tablou nou de string-uri + enumerator LINQ = ~1,5 KB GC.Alloc/cadru). Acum se calculeaza o singura data.
+        static readonly bool s_IsBenchmarkMode = Environment.GetCommandLineArgs().Contains("-benchmark");
+        static bool IsBenchmarkMode => s_IsBenchmarkMode;
 
         AutopilotInputHandler m_Input;
         PlayerCharacterController m_Controller;
@@ -85,10 +89,24 @@ namespace Benchmark
             JsonUtility.FromJsonOverwrite(json, m_Input);
         }
 
+        // [Lab2] ProfilerMarker-e pentru a vedea separat in Profiler ce parte din Update aloca memorie
+        static readonly ProfilerMarker s_ModeCheckMarker = new ProfilerMarker("Lab2.Autopilot.ModeCheck");
+        static readonly ProfilerMarker s_SteerMarker = new ProfilerMarker("Lab2.Autopilot.Steer");
+
         void Update()
         {
-            if (!IsBenchmarkMode || m_Input == null || Waypoints.Count == 0)
+            bool benchmark;
+            using (s_ModeCheckMarker.Auto())
+                benchmark = IsBenchmarkMode;
+            if (!benchmark || m_Input == null || Waypoints.Count == 0)
                 return;
+
+            using (s_SteerMarker.Auto())
+                Steer();
+        }
+
+        void Steer()
+        {
 
             AutopilotWaypoint target = Waypoints[m_CurrentWaypoint];
             if (target?.Point == null)
